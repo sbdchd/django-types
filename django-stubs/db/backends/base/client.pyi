@@ -4,7 +4,7 @@ from typing import Any, ClassVar
 from django.db.backends.base.base import BaseDatabaseWrapper
 
 class BaseDatabaseClient:
-    executable_name: ClassVar[str | None]
+    executable_name: ClassVar[str]
     connection: BaseDatabaseWrapper
     def __init__(self, connection: BaseDatabaseWrapper) -> None: ...
     @classmethod

@@ -10,7 +10,7 @@ from typing_extensions import override
 class JSONArray(Func):
     output_field: ClassVar[JSONField[Any]]
     @override
-    def as_sql(self, compiler: SQLCompiler, connection: BaseDatabaseWrapper, **extra_context: Any) -> _AsSqlType: ...  # type: ignore [override]
+    def as_sql(self, compiler: SQLCompiler, connection: BaseDatabaseWrapper, **extra_context: Any) -> _AsSqlType: ...
     def as_native(
         self, compiler: SQLCompiler, connection: BaseDatabaseWrapper, *, returning: str, **extra_context: Any
     ) -> _AsSqlType: ...
@@ -23,7 +23,7 @@ class JSONObject(Func):
     output_field: ClassVar[JSONField[Any]]
     def __init__(self, **fields: Any) -> None: ...
     @override
-    def as_sql(self, compiler: SQLCompiler, connection: BaseDatabaseWrapper, **extra_context: Any) -> _AsSqlType: ...  # type: ignore [override]
+    def as_sql(self, compiler: SQLCompiler, connection: BaseDatabaseWrapper, **extra_context: Any) -> _AsSqlType: ...
     def as_native(
         self, compiler: SQLCompiler, connection: BaseDatabaseWrapper, *, returning: str, **extra_context: Any
     ) -> _AsSqlType: ...

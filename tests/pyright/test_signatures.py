@@ -187,3 +187,29 @@ reveal_type(modelformset_factory)
     revealed = [r.message for r in results if r.type == "information"]
     assert len(revealed) == 2
     assert all("Unknown" not in message for message in revealed), revealed
+
+
+def test_autocomplete_widgets_take_the_model_field() -> None:
+    """The admin builds its autocomplete widgets from a model field, as Model._meta.get_field gives it."""
+    results = run_pyright(
+        """\
+from django.contrib import admin
+from django.contrib.admin.widgets import AutocompleteSelect, AutocompleteSelectMultiple
+from django.db import models
+
+
+class Author(models.Model):
+    pass
+
+
+class Book(models.Model):
+    author = models.ForeignKey(Author, on_delete=models.CASCADE)
+    editors = models.ManyToManyField(Author)
+
+
+single = AutocompleteSelect(Book._meta.get_field("author"), admin.site)
+multiple = AutocompleteSelectMultiple(Book._meta.get_field("editors"), admin.site)
+reveal_type(single.field.name)
+"""
+    )
+    assert [r for r in results if r.type == "error"] == []

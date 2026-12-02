@@ -3,6 +3,7 @@ from uuid import UUID
 
 from django import forms
 from django.contrib.admin.sites import AdminSite
+from django.db.models.fields import Field
 from django.db.models.fields.reverse_related import ForeignObjectRel, ManyToOneRel
 from django.forms.models import ModelChoiceIterator
 from django.forms.widgets import Media
@@ -93,14 +94,14 @@ SELECT2_TRANSLATIONS: Any
 
 class AutocompleteMixin:
     url_name: str = ...
-    rel: Any = ...
+    field: Field[Any, Any]
     admin_site: Any = ...
     db: Any = ...
     choices: Any = ...
     attrs: Any = ...
     def __init__(
         self,
-        rel: ForeignObjectRel,
+        field: Field[Any, Any],
         admin_site: AdminSite,
         attrs: dict[str, str] | None = ...,
         choices: tuple[Any, ...] = ...,

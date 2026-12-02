@@ -187,3 +187,36 @@ reveal_type(modelformset_factory)
     revealed = [r.message for r in results if r.type == "information"]
     assert len(revealed) == 2
     assert all("Unknown" not in message for message in revealed), revealed
+
+
+def test_get_search_results_takes_the_model_queryset() -> None:
+    """The changelist and the autocomplete view search the admin's own model, so another model's queryset is a mistake."""
+    results = run_pyright(
+        """\
+from django.contrib import admin
+from django.db import models
+from django.http import HttpRequest
+
+
+class Thing(models.Model):
+    name = models.CharField(max_length=10)
+
+
+class Other(models.Model):
+    name = models.CharField(max_length=10)
+
+
+class ThingAdmin(admin.ModelAdmin[Thing]):
+    def get_search_results(
+        self, request: HttpRequest, queryset: models.QuerySet[Thing], search_term: str
+    ) -> tuple[models.QuerySet[Thing], bool]:
+        results, may_have_duplicates = super().get_search_results(request, queryset, search_term)
+        reveal_type(results)
+        super().get_search_results(request, Other.objects.all(), search_term)
+        return results.filter(name__startswith=search_term), may_have_duplicates
+"""
+    )
+    assert [r.line for r in results if r.type == "error"] == [20]
+    assert [r.message for r in results if r.type == "information"] == [
+        'Type of "results" is "QuerySet[Thing, Thing]"',
+    ]

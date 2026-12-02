@@ -283,6 +283,7 @@ class Prefetch(Generic[_PrefetchModel]):
     prefetch_through: str
     prefetch_to: str
     queryset: QuerySet[_PrefetchModel] | None
+    to_attr: str | None
     def __init__(
         self,
         lookup: str,

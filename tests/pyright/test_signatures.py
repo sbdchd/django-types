@@ -187,3 +187,33 @@ reveal_type(modelformset_factory)
     revealed = [r.message for r in results if r.type == "information"]
     assert len(revealed) == 2
     assert all("Unknown" not in message for message in revealed), revealed
+
+
+def test_form_post_clean_hook_is_overridable() -> None:
+    """BaseForm runs _post_clean after cleaning, and ModelForm validates the instance there, so a form adds its checks by overriding it."""
+    results = run_pyright(
+        """\
+from django import forms
+from django.db import models
+from typing_extensions import override
+
+
+class Thing(models.Model):
+    name = models.CharField(max_length=10)
+
+
+class ThingForm(forms.ModelForm[Thing]):
+    @override
+    def _post_clean(self) -> None:
+        super()._post_clean()
+        if "name" in self.cleaned_data and not self.cleaned_data["name"]:
+            self.add_error("name", "required")
+
+
+class PlainForm(forms.Form):
+    @override
+    def _post_clean(self) -> None:
+        super()._post_clean()
+"""
+    )
+    assert [r for r in results if r.type == "error"] == []

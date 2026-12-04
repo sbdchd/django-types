@@ -57,7 +57,7 @@ class BaseDatabaseWrapper:
     validation: BaseDatabaseValidation = ...
     def __init__(
         self,
-        settings_dict: dict[str, dict[str, str]],
+        settings_dict: dict[str, Any],
         alias: str = ...,
         allow_thread_sharing: bool = ...,
     ) -> None: ...

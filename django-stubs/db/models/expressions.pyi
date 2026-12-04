@@ -2,13 +2,13 @@ from collections.abc import Callable, Iterable, Iterator, Sequence
 from datetime import datetime, timedelta
 from decimal import Decimal
 from enum import Enum
-from typing import Any, TypeAlias
+from typing import Any, Generic, TypeAlias
 
 from django.db.models import Q, QuerySet
 from django.db.models.fields import Field
 from django.db.models.lookups import Lookup
 from django.db.models.sql.compiler import SQLCompiler
-from typing_extensions import Self
+from typing_extensions import Self, TypeVar
 
 _OutputField: TypeAlias = Field[Any, Any] | str
 
@@ -195,8 +195,11 @@ class Case(Expression):
         self, *cases: Any, default: Any | None = ..., output_field: _OutputField | None = ..., **extra: Any
     ) -> None: ...
 
-class ExpressionWrapper(Expression):
-    def __init__(self, expression: Q | Combinable, output_field: _OutputField) -> None: ...
+_Wrapped = TypeVar("_Wrapped", bound=Q | Combinable, default=Q | Combinable)
+
+class ExpressionWrapper(Expression, Generic[_Wrapped]):
+    expression: _Wrapped
+    def __init__(self, expression: _Wrapped, output_field: _OutputField) -> None: ...
 
 class Col(Expression):
     def __init__(self, alias: str, target: str, output_field: _OutputField | None = ...) -> None: ...

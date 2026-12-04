@@ -2,13 +2,13 @@ from collections.abc import Callable, Iterable, Iterator, Sequence
 from datetime import datetime, timedelta
 from decimal import Decimal
 from enum import Enum
-from typing import Any, TypeAlias
+from typing import Any, Generic, TypeAlias
 
 from django.db.models import Q, QuerySet
 from django.db.models.fields import Field
 from django.db.models.lookups import Lookup
 from django.db.models.sql.compiler import SQLCompiler
-from typing_extensions import Self
+from typing_extensions import Self, TypeVar
 
 _OutputField: TypeAlias = Field[Any, Any] | str
 
@@ -169,7 +169,9 @@ class RawSQL(Expression):
         output_field: _OutputField | None = ...,
     ) -> None: ...
 
-class Func(SQLiteNumericMixin, Expression):
+_FuncField = TypeVar("_FuncField", bound=Field[Any, Any], default=Field[Any, Any], covariant=True)
+
+class Func(SQLiteNumericMixin, Expression, Generic[_FuncField]):
     function: str = ...
     name: str = ...
     template: str = ...
@@ -177,7 +179,9 @@ class Func(SQLiteNumericMixin, Expression):
     arity: int = ...
     source_expressions: list[Combinable] = ...
     extra: dict[Any, Any] = ...
-    def __init__(self, *expressions: Any, output_field: _OutputField | None = ..., **extra: Any) -> None: ...
+    def __init__(self, *expressions: Any, output_field: _FuncField | str | None = ..., **extra: Any) -> None: ...
+    @property
+    def output_field(self) -> _FuncField: ...
 
 class When(Expression):
     template: str = ...

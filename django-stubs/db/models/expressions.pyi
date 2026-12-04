@@ -2,13 +2,13 @@ from collections.abc import Callable, Iterable, Iterator, Sequence
 from datetime import datetime, timedelta
 from decimal import Decimal
 from enum import Enum
-from typing import Any, TypeAlias
+from typing import Any, Generic, TypeAlias
 
 from django.db.models import Q, QuerySet
 from django.db.models.fields import Field
 from django.db.models.lookups import Lookup
 from django.db.models.sql.compiler import SQLCompiler
-from typing_extensions import Self
+from typing_extensions import Self, TypeVar
 
 _OutputField: TypeAlias = Field[Any, Any] | str
 
@@ -130,11 +130,15 @@ class F(Combinable):
 class OuterRef(F):
     def __init__(self, name: str | OuterRef) -> None: ...
 
-class Subquery(Expression):
+_FieldT_co = TypeVar("_FieldT_co", bound=Field[Any, Any], default=Field[Any, Any], covariant=True)
+
+class Subquery(Expression, Generic[_FieldT_co]):
     template: str = ...
     queryset: QuerySet[Any] = ...
     extra: dict[Any, Any] = ...
-    def __init__(self, queryset: QuerySet[Any], output_field: _OutputField | None = ..., **extra: Any) -> None: ...
+    def __init__(self, queryset: QuerySet[Any], output_field: _FieldT_co | str | None = ..., **extra: Any) -> None: ...
+    @property
+    def output_field(self) -> _FieldT_co: ...
 
 class Exists(Subquery):
     negated: bool = ...

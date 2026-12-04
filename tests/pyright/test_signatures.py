@@ -187,3 +187,21 @@ reveal_type(modelformset_factory)
     revealed = [r.message for r in results if r.type == "information"]
     assert len(revealed) == 2
     assert all("Unknown" not in message for message in revealed), revealed
+
+
+def test_subquery_output_field() -> None:
+    results = run_pyright(
+        """\
+from typing import Any
+from typing_extensions import assert_type
+from django.db.models import Field, IntegerField, Model, QuerySet, Subquery
+
+def ids(rows: QuerySet[Model]) -> Subquery[IntegerField[int]]:
+    query = Subquery(rows, output_field=IntegerField())
+    assert_type(query, Subquery[IntegerField[int]])
+    assert_type(query.output_field, IntegerField[int])
+    assert_type(Subquery(rows).output_field, Field[Any, Any])
+    return query
+"""
+    )
+    assert [r for r in results if r.type == "error"] == []

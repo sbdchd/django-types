@@ -201,8 +201,11 @@ class Case(Expression):
         self, *cases: Any, default: Any | None = ..., output_field: _OutputField | None = ..., **extra: Any
     ) -> None: ...
 
-class ExpressionWrapper(Expression):
-    def __init__(self, expression: Q | Combinable, output_field: _OutputField) -> None: ...
+_Wrapped = TypeVar("_Wrapped", bound=Q | Combinable, default=Q | Combinable)
+
+class ExpressionWrapper(Expression, Generic[_Wrapped]):
+    expression: _Wrapped
+    def __init__(self, expression: _Wrapped, output_field: _OutputField) -> None: ...
 
 class Col(Expression):
     def __init__(self, alias: str, target: str, output_field: _OutputField | None = ...) -> None: ...

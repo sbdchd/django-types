@@ -2,9 +2,11 @@ from collections.abc import Callable
 
 from django.contrib import admin
 from django.contrib.admin.filters import EmptyFieldListFilter
+from django.contrib.admin.views.main import ChangeList
 from django.db.models import QuerySet
 from django.http import HttpRequest
 from django.http.response import HttpResponseBase
+from typing_extensions import assert_type
 
 from .models import IndexModel
 
@@ -34,3 +36,20 @@ class ActionsAdmin(admin.ModelAdmin[IndexModel]):
         actions.pop("delete_selected", None)
         actions["archive"] = (ActionsAdmin.archive, "archive", "Archive")
         return actions
+
+
+class AuthorFilter(admin.SimpleListFilter):
+    title = "author"
+    parameter_name = "author"
+
+    def lookups(self, request: HttpRequest, model_admin: admin.ModelAdmin[IndexModel]) -> list[tuple[str, str]]:
+        return [("anonymous", "Anonymous")]
+
+
+def filter_from_query_string(request: HttpRequest, model_admin: admin.ModelAdmin[IndexModel]) -> AuthorFilter:
+    # The changelist hands every list filter the query string as lists, as QueryDict.lists() reads it.
+    return AuthorFilter(request, dict(request.GET.lists()), IndexModel, model_admin)
+
+
+def filter_params(changelist: ChangeList) -> None:
+    assert_type(changelist.get_filters_params(), dict[str, list[str]])

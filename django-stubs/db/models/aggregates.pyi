@@ -2,7 +2,7 @@ from collections.abc import Sequence
 from typing import Any, ClassVar
 
 from django.db.backends.base.base import BaseDatabaseWrapper
-from django.db.models.expressions import Combinable, Func
+from django.db.models.expressions import Combinable, Func, _FuncField
 from django.db.models.fields import IntegerField
 from django.db.models.functions.mixins import FixDurationInputMixin, NumericOutputFieldMixin
 from django.db.models.query import _OrderByFieldName
@@ -10,7 +10,7 @@ from django.db.models.query_utils import Q
 from django.db.models.sql.compiler import SQLCompiler, _AsSqlType
 from typing_extensions import override
 
-class Aggregate(Func):
+class Aggregate(Func[_FuncField]):
     name: str
     filter: Any
     allow_distinct: bool
@@ -19,6 +19,7 @@ class Aggregate(Func):
     def __init__(
         self,
         *expressions: Any,
+        output_field: _FuncField | str | None = None,
         distinct: bool = False,
         filter: Q | None = None,
         default: Any | None = None,
@@ -32,13 +33,13 @@ class Aggregate(Func):
         self, compiler: SQLCompiler, connection: BaseDatabaseWrapper, **extra_context: Any
     ) -> _AsSqlType: ...
 
-class AnyValue(Aggregate):
+class AnyValue(Aggregate[_FuncField]):
     @override
     def as_sql(  # type: ignore[override]
         self, compiler: SQLCompiler, connection: BaseDatabaseWrapper, **extra_context: Any
     ) -> _AsSqlType: ...
 
-class Avg(FixDurationInputMixin, NumericOutputFieldMixin, Aggregate): ...
+class Avg(FixDurationInputMixin, NumericOutputFieldMixin, Aggregate[_FuncField]): ...
 
 class Count(Aggregate):
     output_field: ClassVar[IntegerField[Any]]
@@ -51,8 +52,8 @@ class Count(Aggregate):
         **extra: Any,
     ) -> None: ...
 
-class Max(Aggregate): ...
-class Min(Aggregate): ...
+class Max(Aggregate[_FuncField]): ...
+class Min(Aggregate[_FuncField]): ...
 
 class StdDev(NumericOutputFieldMixin, Aggregate):
     def __init__(
@@ -82,7 +83,7 @@ class StringAgg(Aggregate):
     @override
     def as_sqlite(self, compiler: SQLCompiler, connection: BaseDatabaseWrapper, **extra_context: Any) -> _AsSqlType: ...  # type: ignore[override]
 
-class Sum(FixDurationInputMixin, Aggregate): ...
+class Sum(FixDurationInputMixin, Aggregate[_FuncField]): ...
 
 class Variance(NumericOutputFieldMixin, Aggregate):
     def __init__(

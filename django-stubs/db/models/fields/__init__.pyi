@@ -79,6 +79,7 @@ class Field(RegisterLookupMixin, Generic[_ST, _GT]):
     default: Any
     db_default: Any
     default_error_messages: ClassVar[_ErrorMessagesDict]
+    non_db_attrs: ClassVar[tuple[str, ...]]
     def __set__(self, instance: Any, value: _ST) -> None: ...
     # class access
     @overload

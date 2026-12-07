@@ -16,7 +16,7 @@ class ListFilter:
     def __init__(
         self,
         request: HttpRequest,
-        params: dict[str, str],
+        params: dict[str, list[str]],
         model: type[Model],
         model_admin: ModelAdmin[Any],
     ) -> None: ...
@@ -38,7 +38,7 @@ class FieldListFilter(ListFilter):
         self,
         field: Field[Any, Any],
         request: HttpRequest,
-        params: dict[str, str],
+        params: dict[str, list[str]],
         model: type[Model],
         model_admin: ModelAdmin[Any],
         field_path: str,
@@ -55,7 +55,7 @@ class FieldListFilter(ListFilter):
         cls,
         field: Field[Any, Any],
         request: HttpRequest,
-        params: dict[str, str],
+        params: dict[str, list[str]],
         model: type[Model],
         model_admin: ModelAdmin[Any],
         field_path: str,

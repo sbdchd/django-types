@@ -236,6 +236,27 @@ class Comment(models.Model):
         size=8,
         null=True,
     )
+    array_with_db_default = ArrayField(
+        models.CharField(max_length=10),
+        db_default=["draft"],
+        db_comment="Labels, draft until the author sets them.",
+    )
+    array_nullable_with_db_default = ArrayField(
+        models.CharField(max_length=10),
+        null=True,
+        db_default=["draft"],
+        db_comment="Labels, or null when the author has none.",
+    )
+    attachment_with_db_default = models.FileField(db_default="attachments/none.txt", db_comment="The upload.")
+    avatar_with_db_default = models.ImageField(db_default="avatars/default.png", db_comment="The avatar.")
+    post_fk_with_db_default = models.ForeignKey(
+        Post, on_delete=models.CASCADE, related_name="+", db_default=1, db_comment="The post."
+    )
+    post_one_to_one_with_db_default = models.OneToOneField(
+        Post, on_delete=models.CASCADE, null=True, related_name="+", db_default=1, db_comment="The pinned post."
+    )
+    hstore_with_db_default = HStoreField(db_default={}, db_comment="Free form attributes.")
+    search_with_db_comment = SearchVectorField(null=True, db_comment="The search document.")
 
     created_by = models.ForeignKey["User"](
         "User", on_delete=models.CASCADE, help_text="owner of the comment"

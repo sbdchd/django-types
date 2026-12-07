@@ -5,6 +5,7 @@ from uuid import UUID
 from django.db.models import Choices
 from django.db.models.base import Model
 from django.db.models.deletion import Collector
+from django.db.models.expressions import Func
 from django.db.models.fields import _GT, _ST, Field
 from django.db.models.fields.mixins import FieldCacheMixin
 from django.db.models.fields.related_descriptors import ForwardManyToOneDescriptor as ForwardManyToOneDescriptor
@@ -184,6 +185,7 @@ class ForeignKey(ForeignObject[_M], Generic[_M]):
         null: Literal[False] = False,
         db_index: bool = ...,
         default: _M | Callable[[], _M] = ...,
+        db_default: Any | Func = ...,
         editable: bool = ...,
         auto_created: bool = ...,
         serialize: bool = ...,
@@ -220,6 +222,7 @@ class ForeignKey(ForeignObject[_M], Generic[_M]):
         null: Literal[True],
         db_index: bool = ...,
         default: _M | Callable[[], _M | None] | None = ...,
+        db_default: Any | Func = ...,
         editable: bool = ...,
         auto_created: bool = ...,
         serialize: bool = ...,
@@ -273,6 +276,7 @@ class OneToOneField(ForeignKey[_M], Generic[_M]):
         null: Literal[False] = False,
         db_index: bool = ...,
         default: _M | Callable[[], _M] = ...,
+        db_default: Any | Func = ...,
         editable: bool = ...,
         auto_created: bool = ...,
         serialize: bool = ...,
@@ -309,6 +313,7 @@ class OneToOneField(ForeignKey[_M], Generic[_M]):
         null: Literal[True],
         db_index: bool = ...,
         default: _M | Callable[[], _M | None] | None = ...,
+        db_default: Any | Func = ...,
         editable: bool = ...,
         auto_created: bool = ...,
         serialize: bool = ...,

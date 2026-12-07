@@ -48,7 +48,7 @@ count: int = f.data["items"][0]["qty"]
 
 
 def test_file_field_accepts_a_file_on_assignment() -> None:
-    """Assigning an in-memory File or a path str to a FileField is accepted; reads return the descriptor."""
+    """Assigning an in-memory File, a path str or None (which clears it) to a FileField is accepted."""
     results = run_pyright(
         """\
 from django.core.files.base import ContentFile
@@ -60,6 +60,7 @@ class Foo(models.Model):
 f = Foo()
 f.doc = ContentFile(b"x", name="x.txt")
 f.doc = "docs/x.txt"
+f.doc = None
 """
     )
     assert results == []

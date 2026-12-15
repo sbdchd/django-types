@@ -71,6 +71,21 @@ reveal_type(params)
     assert [r for r in results if r.type == "error"] == []
 
 
+def test_content_disposition_header() -> None:
+    """A view builds the Content-Disposition header of a download by hand."""
+    results = run_pyright(
+        """\
+from django.utils.http import content_disposition_header
+from typing_extensions import assert_type
+
+def disposition(as_attachment: bool, filename: str) -> None:
+    assert_type(content_disposition_header(True, filename), str)
+    assert_type(content_disposition_header(as_attachment, filename), str | None)
+"""
+    )
+    assert [r for r in results if r.type == "error"] == []
+
+
 def test_admin_site_get_model_admin() -> None:
     """A test asserts which bulk actions a model's admin exposes."""
     results = run_pyright(

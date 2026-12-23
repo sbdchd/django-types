@@ -205,3 +205,32 @@ def ids(rows: QuerySet[Model]) -> Subquery[IntegerField[int]]:
 """
     )
     assert [r for r in results if r.type == "error"] == []
+
+
+def test_create_superuser_optional_arguments() -> None:
+    """Email and password are optional for superusers, like they are for users."""
+    results = run_pyright(
+        """\
+from django.contrib.auth.models import User
+
+async def create() -> None:
+    User.objects.create_superuser("admin")
+    User.objects.create_superuser("admin", password="secret")
+    await User.objects.acreate_superuser("admin")
+    await User.objects.acreate_superuser("admin", password="secret")
+"""
+    )
+    assert [r for r in results if r.type == "error"] == []
+
+
+def test_aauthenticate_without_a_request() -> None:
+    """A backend can be asked without a request, authenticate() takes None as well."""
+    results = run_pyright(
+        """\
+from django.contrib.auth import aauthenticate
+
+async def check(username: str, password: str) -> bool:
+    return await aauthenticate(None, username=username, password=password) is not None
+"""
+    )
+    assert [r for r in results if r.type == "error"] == []

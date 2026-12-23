@@ -68,15 +68,15 @@ class UserManager(BaseUserManager[_T]):
     def create_superuser(
         self,
         username: str,
-        email: str | None,
-        password: str | None,
+        email: str | None = ...,
+        password: str | None = ...,
         **extra_fields: Any,
     ) -> _T: ...
     async def acreate_superuser(
         self,
         username: str,
-        email: str | None,
-        password: str | None,
+        email: str | None = ...,
+        password: str | None = ...,
         **extra_fields: Any,
     ) -> _T: ...
     def with_perm(

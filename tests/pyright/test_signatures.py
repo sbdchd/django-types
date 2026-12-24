@@ -234,3 +234,24 @@ async def check(username: str, password: str) -> bool:
 """
     )
     assert [r for r in results if r.type == "error"] == []
+
+
+def test_email_attach_takes_any_mime_part() -> None:
+    """EmailMessage.attach inserts every MIMEBase subclass, not only MIMEText."""
+    results = run_pyright(
+        """\
+from email.mime.application import MIMEApplication
+from email.mime.base import MIMEBase
+from email.mime.image import MIMEImage
+from email.mime.text import MIMEText
+from django.core.mail import EmailMessage
+
+def attach(message: EmailMessage, part: MIMEBase, data: bytes) -> None:
+    message.attach(part)
+    message.attach(MIMEApplication(data))
+    message.attach(MIMEImage(data, "png"))
+    message.attach(MIMEText("text"))
+    message.attach("report.pdf", data, "application/pdf")
+"""
+    )
+    assert [r for r in results if r.type == "error"] == []

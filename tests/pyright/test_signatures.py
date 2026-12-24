@@ -255,3 +255,23 @@ def attach(message: EmailMessage, part: MIMEBase, data: bytes) -> None:
 """
     )
     assert [r for r in results if r.type == "error"] == []
+
+
+def test_cookie_arguments() -> None:
+    """A cookie set with SameSite=None has to be deleted with the same attribute."""
+    results = run_pyright(
+        """\
+from datetime import timedelta
+
+from django.conf import settings
+from django.http import HttpResponse
+
+samesite: str | None = settings.SESSION_COOKIE_SAMESITE or None
+
+response = HttpResponse()
+response.set_cookie("a", "b", max_age=timedelta(days=1), samesite=samesite)
+response.delete_cookie("a", samesite=samesite)
+response.delete_cookie("a", samesite="None")
+"""
+    )
+    assert [r for r in results if r.type == "error"] == []

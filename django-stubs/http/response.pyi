@@ -50,17 +50,23 @@ class HttpResponseBase:
         self,
         key: str,
         value: str = ...,
-        max_age: int | None = ...,
+        max_age: int | datetime.timedelta | None = ...,
         expires: str | datetime.datetime | None = ...,
         path: str = ...,
         domain: str | None = ...,
         secure: bool = ...,
         httponly: bool = ...,
-        samesite: str = ...,
+        samesite: str | None = ...,
     ) -> None: ...
     def setdefault(self, key: str, value: str) -> None: ...
     def set_signed_cookie(self, key: str, value: str, salt: str = ..., **kwargs: Any) -> None: ...
-    def delete_cookie(self, key: str, path: str = ..., domain: str | None = ...) -> None: ...
+    def delete_cookie(
+        self,
+        key: str,
+        path: str = ...,
+        domain: str | None = ...,
+        samesite: str | None = ...,
+    ) -> None: ...
     def make_bytes(self, value: object) -> bytes: ...
     def close(self) -> None: ...
     def flush(self) -> None: ...

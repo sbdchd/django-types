@@ -207,6 +207,56 @@ def ids(rows: QuerySet[Model]) -> Subquery[IntegerField[int]]:
     assert [r for r in results if r.type == "error"] == []
 
 
+def test_create_superuser_optional_arguments() -> None:
+    """Email and password are optional for superusers, like they are for users."""
+    results = run_pyright(
+        """\
+from django.contrib.auth.models import User
+
+async def create() -> None:
+    User.objects.create_superuser("admin")
+    User.objects.create_superuser("admin", password="secret")
+    await User.objects.acreate_superuser("admin")
+    await User.objects.acreate_superuser("admin", password="secret")
+"""
+    )
+    assert [r for r in results if r.type == "error"] == []
+
+
+def test_aauthenticate_without_a_request() -> None:
+    """A backend can be asked without a request, authenticate() takes None as well."""
+    results = run_pyright(
+        """\
+from django.contrib.auth import aauthenticate
+
+async def check(username: str, password: str) -> bool:
+    return await aauthenticate(None, username=username, password=password) is not None
+"""
+    )
+    assert [r for r in results if r.type == "error"] == []
+
+
+def test_email_attach_takes_any_mime_part() -> None:
+    """EmailMessage.attach inserts every MIMEBase subclass, not only MIMEText."""
+    results = run_pyright(
+        """\
+from email.mime.application import MIMEApplication
+from email.mime.base import MIMEBase
+from email.mime.image import MIMEImage
+from email.mime.text import MIMEText
+from django.core.mail import EmailMessage
+
+def attach(message: EmailMessage, part: MIMEBase, data: bytes) -> None:
+    message.attach(part)
+    message.attach(MIMEApplication(data))
+    message.attach(MIMEImage(data, "png"))
+    message.attach(MIMEText("text"))
+    message.attach("report.pdf", data, "application/pdf")
+"""
+    )
+    assert [r for r in results if r.type == "error"] == []
+
+
 def test_cookie_arguments() -> None:
     """A cookie set with SameSite=None has to be deleted with the same attribute."""
     results = run_pyright(

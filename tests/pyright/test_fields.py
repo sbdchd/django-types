@@ -263,3 +263,23 @@ f.composite = None
             column=13,
         )
     ]
+
+
+def test_generated_field_exposes_its_arguments() -> None:
+    results = run_pyright(
+        """\
+from typing import Any
+from typing_extensions import assert_type
+
+from django.db import models
+
+total = models.GeneratedField(
+    expression=models.F("a") + models.F("b"),
+    output_field=models.IntegerField(),
+    db_persist=True,
+)
+assert_type(total.output_field, "models.Field[Any, int]")
+assert_type(total.db_persist, bool)
+"""
+    )
+    assert results == []

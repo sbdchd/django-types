@@ -16,6 +16,8 @@ class GeneratedField(CheckFieldDefaultMixin, Field[Never, _GT]):
     generated: Literal[True]
     db_returning: Literal[True]
     expression: Combinable | Expression
+    output_field: Field[Any, _GT]
+    db_persist: bool
 
     @overload
     def __new__(

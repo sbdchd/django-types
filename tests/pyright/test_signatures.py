@@ -189,6 +189,27 @@ reveal_type(modelformset_factory)
     assert all("Unknown" not in message for message in revealed), revealed
 
 
+def test_formset_errors() -> None:
+    """Each entry is the form's ErrorDict, so errors can be read by field name."""
+    results = run_pyright(
+        """\
+from typing import Any
+from typing_extensions import assert_type
+from django.forms import BaseFormSet
+from django.forms.utils import ErrorDict, ErrorList
+
+def check(formset: BaseFormSet[Any]) -> None:
+    assert_type(formset.errors, list[ErrorDict])
+    assert_type(formset.errors[0]["name"], ErrorList)
+    for errors in formset.errors:
+        for field, messages in errors.items():
+            assert_type(field, str)
+            assert_type(messages, ErrorList)
+"""
+    )
+    assert [r for r in results if r.type == "error"] == []
+
+
 def test_subquery_output_field() -> None:
     results = run_pyright(
         """\

@@ -36,6 +36,9 @@ class LogEntryManager(models.Manager[_LogEntryT]):
     ) -> _LogEntryT | list[_LogEntryT]: ...
 
 class LogEntry(models.Model):
+    user_id: int
+    content_type_id: int | None
+
     action_time = models.DateTimeField()
     user = models.ForeignKey[User](User, on_delete=models.CASCADE)
     content_type = models.ForeignKey[ContentType](ContentType, on_delete=models.SET_NULL, null=True, blank=True)

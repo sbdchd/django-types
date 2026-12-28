@@ -111,3 +111,18 @@ reveal_type("Retry-After" in response)
 """
     )
     assert [r for r in results if r.type == "error"] == []
+
+
+def test_log_entry_foreign_key_ids() -> None:
+    """An audit view reads the raw foreign key ids of an admin log entry."""
+    results = run_pyright(
+        """\
+from django.contrib.admin.models import LogEntry
+from typing_extensions import assert_type
+
+def check(entry: LogEntry) -> None:
+    assert_type(entry.user_id, int)
+    assert_type(entry.content_type_id, int | None)
+"""
+    )
+    assert [r for r in results if r.type == "error"] == []

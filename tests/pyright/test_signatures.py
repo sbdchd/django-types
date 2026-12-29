@@ -210,6 +210,19 @@ def check(formset: BaseFormSet[Any]) -> None:
     assert [r for r in results if r.type == "error"] == []
 
 
+def test_get_language_without_active_translation() -> None:
+    """There is no language after deactivate_all() or inside override(None)."""
+    results = run_pyright(
+        """\
+from typing_extensions import assert_type
+from django.utils.translation import get_language
+
+assert_type(get_language(), str | None)
+"""
+    )
+    assert [r for r in results if r.type == "error"] == []
+
+
 def test_subquery_output_field() -> None:
     results = run_pyright(
         """\

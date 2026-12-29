@@ -10,6 +10,8 @@ from django.utils.functional import _StrOrPromise
 from .mixins import CheckFieldDefaultMixin
 
 _V = TypeVar("_V", bound=Any | None)
+# `_V` is the type of the whole list, so `__new__` needs its own variable for the item type.
+_ItemT = TypeVar("_ItemT")
 
 class ArrayField(CheckFieldDefaultMixin, Field[_V | Combinable, _V], Generic[_V]):
     empty_strings_allowed: bool = ...
@@ -20,7 +22,7 @@ class ArrayField(CheckFieldDefaultMixin, Field[_V | Combinable, _V], Generic[_V]
     @overload
     def __new__(
         cls,
-        base_field: Field[Any, _V],
+        base_field: Field[Any, _ItemT],
         size: int | None = ...,
         verbose_name: _StrOrPromise | None = ...,
         *,
@@ -31,24 +33,24 @@ class ArrayField(CheckFieldDefaultMixin, Field[_V | Combinable, _V], Generic[_V]
         blank: bool = ...,
         null: Literal[False] = False,
         db_index: bool = ...,
-        default: list[_V] | Callable[[], list[_V]] = ...,
+        default: list[_ItemT] | Callable[[], list[_ItemT]] = ...,
         editable: bool = ...,
         auto_created: bool = ...,
         serialize: bool = ...,
         unique_for_date: str | None = ...,
         unique_for_month: str | None = ...,
         unique_for_year: str | None = ...,
-        choices: _ChoicesFor[list[_V], Choices] = ...,
+        choices: _ChoicesFor[list[_ItemT], Choices] = ...,
         help_text: _StrOrPromise = ...,
         db_column: str | None = ...,
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
-    ) -> ArrayField[list[_V]]: ...
+    ) -> ArrayField[list[_ItemT]]: ...
     @overload
     def __new__(
         cls,
-        base_field: Field[Any, _V],
+        base_field: Field[Any, _ItemT],
         size: int | None = ...,
         verbose_name: _StrOrPromise | None = ...,
         *,
@@ -59,20 +61,20 @@ class ArrayField(CheckFieldDefaultMixin, Field[_V | Combinable, _V], Generic[_V]
         blank: bool = ...,
         null: Literal[True],
         db_index: bool = ...,
-        default: list[_V] | Callable[[], list[_V]] | None = ...,
+        default: list[_ItemT] | Callable[[], list[_ItemT]] | None = ...,
         editable: bool = ...,
         auto_created: bool = ...,
         serialize: bool = ...,
         unique_for_date: str | None = ...,
         unique_for_month: str | None = ...,
         unique_for_year: str | None = ...,
-        choices: _ChoicesFor[list[_V], Choices] = ...,
+        choices: _ChoicesFor[list[_ItemT], Choices] = ...,
         help_text: _StrOrPromise = ...,
         db_column: str | None = ...,
         db_tablespace: str | None = ...,
         validators: Iterable[_ValidatorCallable] = ...,
         error_messages: _ErrorMessagesMapping | None = ...,
-    ) -> ArrayField[list[_V] | None]: ...
+    ) -> ArrayField[list[_ItemT] | None]: ...
     @property
     def description(self) -> str: ...  # type: ignore [override]
     def get_transform(self, name: Any) -> Any: ...

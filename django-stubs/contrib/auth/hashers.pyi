@@ -1,4 +1,4 @@
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 from django.utils.functional import _StrOrPromise
@@ -11,6 +11,12 @@ def check_password(
     password: str | None,
     encoded: str,
     setter: Callable[..., Any] | None = ...,
+    preferred: str = ...,
+) -> bool: ...
+async def acheck_password(
+    password: str | None,
+    encoded: str,
+    setter: Callable[..., Awaitable[Any]] | None = ...,
     preferred: str = ...,
 ) -> bool: ...
 def make_password(password: str | None, salt: str | None = ..., hasher: str = ...) -> str: ...

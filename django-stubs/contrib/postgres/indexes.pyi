@@ -24,6 +24,7 @@ class BTreeIndex(PostgresIndex):
         self,
         *expressions: Any,
         fillfactor: int | None = ...,
+        deduplicate_items: bool | None = None,
         fields: Sequence[str] = ...,
         name: str | None = ...,
         db_tablespace: str | None = ...,

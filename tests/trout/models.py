@@ -629,7 +629,7 @@ def main() -> None:
     if not comment.hstore and not isinstance(comment.hstore, dict):
         print()  # type: ignore [unreachable]
 
-    process_non_nullable(comment.array)  # ty: ignore [invalid-argument-type]
+    process_non_nullable(comment.array)
     if isinstance(comment.array_nullable, type(None)):
         print(comment.array_nullable)
     if comment.array_nullable is not None:

@@ -13,12 +13,13 @@ from django.db.backends.sqlite3.base import DatabaseWrapper
 from django.db.models import Model
 from django.db.models.query import QuerySet
 from django.forms.fields import EmailField
+from django.forms.forms import BaseForm
+from django.forms.formsets import BaseFormSet
 from django.http.response import HttpResponse, HttpResponseBase
 from django.template.base import Template
 from django.test.client import Client
 from django.test.utils import CaptureQueriesContext, ContextList
 from django.utils.functional import _StrOrPromise
-from django.utils.safestring import SafeText
 
 class _AssertNumQueriesContext(CaptureQueriesContext):
     test_case: SimpleTestCase = ...
@@ -86,18 +87,17 @@ class SimpleTestCase(unittest.TestCase):
         msg_prefix: str = ...,
         html: bool = ...,
     ) -> None: ...
+    def assertURLEqual(self, url1: _StrOrPromise, url2: _StrOrPromise, msg_prefix: str = ...) -> None: ...
     def assertFormError(
         self,
-        response: HttpResponse,
-        form: str,
+        form: BaseForm,
         field: str | None,
         errors: list[str] | str,
         msg_prefix: str = ...,
     ) -> None: ...
-    def assertFormsetError(
+    def assertFormSetError(
         self,
-        response: HttpResponse,
-        formset: str,
+        formset: BaseFormSet[Any],
         form_index: int | None,
         field: str | None,
         errors: list[str] | str,
@@ -136,10 +136,11 @@ class SimpleTestCase(unittest.TestCase):
     def assertInHTML(
         self,
         needle: str,
-        haystack: SafeText,
+        haystack: str,
         count: int | None = ...,
         msg_prefix: str = ...,
     ) -> None: ...
+    def assertNotInHTML(self, needle: str, haystack: str, msg_prefix: str = ...) -> None: ...
     def assertJSONEqual(
         self,
         raw: str | bytes | bytearray,

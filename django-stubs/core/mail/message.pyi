@@ -5,7 +5,7 @@ from email.mime.base import MIMEBase
 from email.mime.message import MIMEMessage
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
-from typing import Any, TypeAlias, overload
+from typing import Any, NamedTuple, TypeAlias, overload
 
 from django.utils.functional import _StrOrPromise
 
@@ -49,8 +49,21 @@ class SafeMIMEMultipart(MIMEMixin, MIMEMultipart):
     ) -> None: ...
 
 _AttachmentContent: TypeAlias = bytes | EmailMessage | Message | SafeMIMEText | str
+
+class EmailAlternative(NamedTuple):
+    content: _AttachmentContent
+    mimetype: str
+
+class EmailAttachment(NamedTuple):
+    filename: str | None
+    content: _AttachmentContent
+    mimetype: str | None
+
 _AttachmentTuple: TypeAlias = (
-    tuple[str, _AttachmentContent] | tuple[str | None, _AttachmentContent, str] | tuple[str, _AttachmentContent, None]
+    tuple[str, _AttachmentContent]
+    | tuple[str | None, _AttachmentContent, str]
+    | tuple[str, _AttachmentContent, None]
+    | EmailAttachment
 )
 
 class EmailMessage:
@@ -105,7 +118,7 @@ class EmailMessage:
 
 class EmailMultiAlternatives(EmailMessage):
     alternative_subtype: str = ...
-    alternatives: Sequence[tuple[_AttachmentContent, str]] = ...
+    alternatives: list[EmailAlternative]
     def __init__(
         self,
         subject: _StrOrPromise = ...,
@@ -121,3 +134,4 @@ class EmailMultiAlternatives(EmailMessage):
         reply_to: Sequence[str] | None = ...,
     ) -> None: ...
     def attach_alternative(self, content: _AttachmentContent, mimetype: str) -> None: ...
+    def body_contains(self, text: str) -> bool: ...

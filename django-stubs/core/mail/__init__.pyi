@@ -11,6 +11,8 @@ from .backends.locmem import EmailBackend as LocmemEmailBackend
 from .backends.smtp import EmailBackend as SmtpEmailBackend
 from .message import DEFAULT_ATTACHMENT_MIME_TYPE as DEFAULT_ATTACHMENT_MIME_TYPE
 from .message import BadHeaderError as BadHeaderError
+from .message import EmailAlternative as EmailAlternative
+from .message import EmailAttachment as EmailAttachment
 from .message import EmailMessage as EmailMessage
 from .message import EmailMultiAlternatives as EmailMultiAlternatives
 from .message import SafeMIMEMultipart as SafeMIMEMultipart
